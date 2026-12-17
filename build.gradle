@@ -1,15 +1,33 @@
-plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
-}
-version = '1.0.0'
-group = 'seedmod'
+name: Build Fabric Mod
 
-dependencies {
-    minecraft 'com.mojang:minecraft:26.4'
-    implementation 'net.fabricmc:fabric-loader:0.20.1'
-    implementation 'net.fabricmc.fabric-api:fabric-api:0.169.4+26.4'
-}
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
 
-java {
-    toolchain { languageVersion = JavaLanguageVersion.of(25) }
-}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+
+      - name: Compilar con Gradle
+        run: gradle build
+
+      - name: Subir el mod (.jar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-jar
+          path: build/libs/*.jar
